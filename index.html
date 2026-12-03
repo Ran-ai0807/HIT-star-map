@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>烈火驱严寒：哈工大科技记忆星图</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #02040a; font-family: 'Microsoft YaHei', sans-serif; }
+        #ui-title { position: absolute; top: 30px; left: 30px; color: #fff; pointer-events: none; z-index: 10;}
+        #ui-title h1 { margin: 0; font-size: 28px; letter-spacing: 2px; text-shadow: 0 0 10px rgba(0, 170, 255, 0.8); }
+        #ui-title p { margin: 5px 0 0 0; font-size: 14px; color: #88aaff; }
+        #info-panel {
+            position: absolute; top: 50%; right: -450px; transform: translateY(-50%); width: 380px; max-height: 80vh;
+            background: rgba(5, 15, 30, 0.9); border: 1px solid #00aaff; border-radius: 8px;
+            color: #e0f0ff; padding: 25px; transition: right 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            box-shadow: 0 0 30px rgba(0, 170, 255, 0.2), inset 0 0 20px rgba(0, 170, 255, 0.1); z-index: 20; overflow-y: auto;
+        }
+        #info-panel.active { right: 40px; }
+        #info-panel h2 { color: #00d4ff; margin-top: 0; font-size: 22px; border-bottom: 1px solid rgba(0, 170, 255, 0.4); padding-bottom: 15px; letter-spacing: 1px;}
+        #info-panel .tag { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; margin-bottom: 15px; font-weight: bold;}
+        .tag-history { background: rgba(255, 170, 0, 0.2); color: #ffaa00; border: 1px solid #ffaa00;}
+        .tag-hit { background: rgba(0, 170, 255, 0.2); color: #00aaff; border: 1px solid #00aaff;}
+        .tag-spirit { background: rgba(255, 0, 85, 0.2); color: #ff0055; border: 1px solid #ff0055;}
+        #info-panel p { font-size: 15px; line-height: 1.8; color: #b0c4de; text-align: justify;}
+        #close-btn { position: absolute; top: 15px; right: 15px; cursor: pointer; color: #ff5555; font-size: 24px; font-weight: bold; transition: 0.3s;}
+        #close-btn:hover { color: #ffaaaa; transform: scale(1.1);}
+        #controls-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); color: #6688aa; font-size: 14px; pointer-events: none; letter-spacing: 1px; background: rgba(0,0,0,0.5); padding: 8px 20px; border-radius: 20px; border: 1px solid rgba(100, 150, 200, 0.3); z-index: 10;}
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+        ::-webkit-scrollbar-thumb { background: #0055aa; border-radius: 3px; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div id="ui-title">
+        <h1>烈火驱严寒：先研院科技文化星图</h1>
+        <p>探寻共和国科技史·哈工大科技记忆·科学家精神</p>
+    </div>
+    <div id="info-panel">
+        <span id="close-btn">×</span>
+        <h2 id="panel-title">星辰名称</h2>
+        <div id="panel-tag" class="tag">分类标签</div>
+        <p id="panel-content">星辰背后的故事内容。</p>
+    </div>
+    <div id="controls-hint">
+        🖱️ 拖拽旋转星系 &nbsp; | &nbsp; 🔍 滚轮放大缩小 &nbsp; | &nbsp; ✨ 点击星辰阅读记忆
+    </div>
+    <script>
+        const galaxyData = [
+            { id: 1, name: "东方红一号", x: -150, y: 100, z: -180, type: "history", desc: "1970年，中国第一颗人造卫星发射成功。从一穷二白到仰望星空，这不仅是共和国科技史的破晓，更是老一辈科学家自力更生、艰苦奋斗精神的丰碑。哈工大在此过程中勇挑重担，开启了与中国航天事业同频共振的壮阔历程。" },
+            { id: 2, name: "神舟五号载人飞天", x: 180, y: 80, z: -120, type: "history", desc: "2003年，神舟五号将中国首位航天员送入太空。从无人到载人，中国航天迈出了历史性的一步。哈工大在航天员出舱训练设备、生命保障系统等多个关键领域提供核心技术支撑，将校训写在了浩瀚太空中。" },
+            { id: 3, name: "嫦娥探月与天问探火", x: 100, y: -160, z: -200, type: "history", desc: "从绕月、落月到火星巡视，中国深空探测不断刷新纪录。哈工大科研团队在月球车移动系统、月面采样、火星极寒环境保障等尖端领域攻坚克难，彰显了高校在国家重大战略中的硬核担当。" },
+            { id: 4, name: "高水平科技自立自强", x: -120, y: -140, z: -150, type: "history", desc: "进入新时代，面对百年未有之大变局，中国科技事业从跟跑、并跑向领跑跨越。一代代青年科技工作者接续奋斗，将个人理想融入国家发展大局，向着建设世界科技强国的宏伟目标奋勇前进。" },
+            { id: 5, name: "从零起步的“试验一号”", x: 70, y: 60, z: 30, type: "hit", desc: "2004年，“试验一号”成功发射，开创了国内高校自主研制小卫星的先河。从当年的这一颗星，到今天哈工大累计成功发射的46颗卫星，哈工大人追星的脚步从未停歇，曹喜滨院士等老一辈航天人在这里播下了火种。" },
+            { id: 6, name: "从“试验一号”到“紫丁香三号”", x: -80, y: 50, z: 70, type: "hit", desc: "从老一辈的拓荒，到新一代青年的接力。2024年发射的“紫丁香三号”新型飞碟卫星，主体厚度不超过5厘米，重量仅30kg。这支被誉为“中国最年轻航天力量”的学生团队，用极致创新诠释了青年一代的航天担当。" },
+            { id: 7, name: "从通宵飞控到“侧身晒太阳”", x: 30, y: 120, z: 50, type: "hit", desc: "2024年，“阿斯图友谊号”微卫星飞控期间突遇太阳翼卡住险情。学生团队通宵达旦守护，最终巧妙通过“侧身晒太阳”的操作化险为夷。这不仅是技术的胜利，更是哈工大青年“特别能攻关”精神的生动写照。" },
+            { id: 8, name: "问天舱小机械臂", x: 100, y: -40, z: 70, type: "hit", desc: "哈工大科研团队牵头研制，是目前我国智能程度最高、系统最复杂的空间智能制造系统。它稳稳托举航天员完成出舱活动，在星辰大海中展现了“国之重器”的哈工大力量。" },
+            { id: 9, name: "产教融合的小卫星班", x: -50, y: -70, z: 90, type: "hit", desc: "采用“产教深度融合、多方共建共享”方式，哈工大打造了航天领军人才培养的创新平台。教师出题、学生答题，在微纳卫星系统设计等前沿领域，青年学子正快速成长为航天事业的生力军。" },
+            { id: 10, name: "规格严格，功夫到家", x: 0, y: 0, z: 0, type: "spirit", desc: "这是哈工大的校训，更是无数科研工作者在极寒之地、在实验室里“烈火驱严寒”的精神底色。它要求我们做人做事都要有严谨的态度、扎实的本领和追求卓越的决心，这是哈工大最鲜明的文化符号。" },
+            { id: 11, name: "载人航天精神", x: 20, y: 20, z: -20, type: "spirit", desc: "特别能吃苦、特别能战斗、特别能攻关、特别能奉献。这种精神在哈工大参与国家航天工程的每一个日夜中，在每一次通宵达旦的飞控大厅里，得到了最深刻的诠释，也指引着青年学子的成长。" },
+            { id: 12, name: "科学家精神", x: -20, y: -20, z: 20, type: "spirit", desc: "胸怀祖国、服务人民的爱国精神；勇攀高峰、敢为人先的创新精神；追求真理、严谨治学的求实精神。从“东方红一号”到“紫丁香三号”，变的是技术，不变的是将科技报国作为最高追求的精神内核。" },
+            { id: 13, name: "烈火驱严寒的科研文化", x: 10, y: -10, z: -10, type: "spirit", desc: "地处祖国北疆，哈工大人面对的是极寒的自然环境，锻造出的是火热的科研报国之心。这种“烈火驱严寒”的文化，不仅是对地域发展的贡献，更是对社会进步和民族复兴最坚实的精神支撑。" }
+        ];
+const connections = [
+    { from: 1, to: 2, color: 0xffaa00 },
+    { from: 2, to: 3, color: 0xffaa00 },
+    { from: 3, to: 4, color: 0xffaa00 },
+    { from: 5, to: 6, color: 0x00aaff },
+    { from: 6, to: 7, color: 0x00aaff },
+    { from: 7, to: 8, color: 0x00aaff },
+    { from: 8, to: 9, color: 0x00aaff },
+    { from: 10, to: 11, color: 0xff0055 },
+    { from: 11, to: 12, color: 0xff0055 },
+    { from: 12, to: 13, color: 0xff0055 },
+    { from: 10, to: 5, color: 0x6688aa },
+    { from: 11, to: 1, color: 0x6688aa }
+];
+const colorMap = { history: 0xffaa00, hit: 0x00aaff, spirit: 0xff0055 };
+const tagMap = { history: "共和国科技史", hit: "哈工大科技记忆", spirit: "科学家精神" };
+const tagClassMap = { history: "tag-history", hit: "tag-hit", spirit: "tag-spirit" };
+let scene, camera, renderer, controls, raycaster, mouse;
+let nodeMeshes = [];
+let starGroup = new THREE.Group();
+let isInteracting = false;
+
+function init() {
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x02040a, 0.0015);
+    camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 2000);
+    camera.position.set(0, 50, 350);
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    document.body.appendChild(renderer.domElement);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.8;
+    controls.minDistance = 50;
+    controls.maxDistance = 800;
+    controls.addEventListener('start', () => { isInteracting = true; controls.autoRotate = false; });
+    controls.addEventListener('end', () => { setTimeout(() => { isInteracting = false; controls.autoRotate = true; }, 3000); });
+    raycaster = new THREE.Raycaster();
+    mouse = new THREE.Vector2();
+    createBackgroundStars();
+    createGalaxyNodes();
+    createConnections();
+    window.addEventListener('resize', onWindowResize, false);
+    window.addEventListener('click', onClick, false);
+    document.getElementById('close-btn').addEventListener('click', () => {
+        document.getElementById('info-panel').classList.remove('active');
+    });
+    animate();
+}
+
+function createBackgroundStars() {
+    const geometry = new THREE.BufferGeometry();
+    const count = 5000;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i += 3) {
+        const r = 500 + Math.random() * 500;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos((Math.random() * 2) - 1);
+        positions[i] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i+1] = r * Math.sin(phi) * Math.sin(theta);
+        positions[i+2] = r * Math.cos(phi);
+        const color = new THREE.Color().setHSL(Math.random() * 0.2 + 0.5, 0.8, Math.random() * 0.5 + 0.5);
+        colors[i] = color.r;
+        colors[i+1] = color.g;
+        colors[i+2] = color.b;
+    }
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const material = new THREE.PointsMaterial({ size: 1.5, vertexColors: true, transparent: true, opacity: 0.8, sizeAttenuation: true });
+    const stars = new THREE.Points(geometry, material);
+    scene.add(stars);
+}
+        function createGalaxyNodes() {
+            const sphereGeo = new THREE.SphereGeometry(2.5, 32, 32);
+            const glowGeo = new THREE.SphereGeometry(5, 32, 32);
+            galaxyData.forEach(data => {
+                const color = colorMap[data.type];
+                const material = new THREE.MeshBasicMaterial({ color: color });
+                const mesh = new THREE.Mesh(sphereGeo, material);
+                mesh.position.set(data.x, data.y, data.z);
+                mesh.userData = data;
+                const glowMaterial = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending, side: THREE.BackSide });
+                const glowMesh = new THREE.Mesh(glowGeo, glowMaterial);
+                mesh.add(glowMesh);
+                starGroup.add(mesh);
+                nodeMeshes.push(mesh);
+            });
+            scene.add(starGroup);
+        }
+
+        function createConnections() {
+            connections.forEach(conn => {
+                const startNode = galaxyData.find(d => d.id === conn.from);
+                const endNode = galaxyData.find(d => d.id === conn.to);
+                if (startNode && endNode) {
+                    const points = [ new THREE.Vector3(startNode.x, startNode.y, startNode.z), new THREE.Vector3(endNode.x, endNode.y, endNode.z) ];
+                    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                    const material = new THREE.LineBasicMaterial({ color: conn.color, transparent: true, opacity: 0.3, linewidth: 1 });
+                    const line = new THREE.Line(geometry, material);
+                    starGroup.add(line);
+                }
+            });
+        }
+
+        function onClick(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(nodeMeshes);
+            if (intersects.length > 0) {
+                const clickedMesh = intersects[0].object;
+                const data = clickedMesh.userData;
+                const panel = document.getElementById('info-panel');
+                document.getElementById('panel-title').innerText = data.name;
+                document.getElementById('panel-content').innerText = data.desc;
+                const tagElement = document.getElementById('panel-tag');
+                tagElement.innerText = tagMap[data.type];
+                tagElement.className = 'tag ' + tagClassMap[data.type];
+                panel.classList.add('active');
+                controls.target.copy(clickedMesh.position);
+                const targetPosition = clickedMesh.position.clone().add(new THREE.Vector3(30, 30, 30));
+                animateCamera(targetPosition, clickedMesh.position);
+            }
+        }
+
+        let cameraTargetPosition = null;
+        let cameraLookAtTarget = null;
+
+        function animateCamera(targetPos, lookAtPos) {
+            cameraTargetPosition = targetPos;
+            cameraLookAtTarget = lookAtPos;
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (cameraTargetPosition) {
+                camera.position.lerp(cameraTargetPosition, 0.05);
+                controls.target.lerp(cameraLookAtTarget, 0.05);
+                if (camera.position.distanceTo(cameraTargetPosition) < 1) {
+                    cameraTargetPosition = null;
+                    cameraLookAtTarget = null;
+                }
+            }
+            if (!isInteracting && !cameraTargetPosition) {
+                starGroup.rotation.y += 0.001;
+                starGroup.rotation.x += 0.0005;
+            }
+            const time = Date.now() * 0.001;
+            nodeMeshes.forEach((mesh, index) => {
+                const scale = 1 + Math.sin(time * 2 + index) * 0.1;
+                mesh.scale.set(scale, scale, scale);
+            });
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        init();
+    </script>
+</body>
+</html>
