@@ -1,232 +1,451 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <title>烈火驱严寒：哈工大科技记忆星图</title>
-    <style>
-        body { margin: 0; overflow: hidden; background-color: #02040a; font-family: 'Microsoft YaHei', sans-serif; }
-        #ui-title { position: absolute; top: 30px; left: 30px; color: #fff; pointer-events: none; z-index: 10;}
-        #ui-title h1 { margin: 0; font-size: 28px; letter-spacing: 2px; text-shadow: 0 0 10px rgba(0, 170, 255, 0.8); }
-        #ui-title p { margin: 5px 0 0 0; font-size: 14px; color: #88aaff; }
-        #info-panel {
-            position: absolute; top: 50%; right: -450px; transform: translateY(-50%); width: 380px; max-height: 80vh;
-            background: rgba(5, 15, 30, 0.9); border: 1px solid #00aaff; border-radius: 8px;
-            color: #e0f0ff; padding: 25px; transition: right 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); 
-            box-shadow: 0 0 30px rgba(0, 170, 255, 0.2), inset 0 0 20px rgba(0, 170, 255, 0.1); z-index: 20; overflow-y: auto;
-        }
-        #info-panel.active { right: 40px; }
-        #info-panel h2 { color: #00d4ff; margin-top: 0; font-size: 22px; border-bottom: 1px solid rgba(0, 170, 255, 0.4); padding-bottom: 15px; letter-spacing: 1px;}
-        #info-panel .tag { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; margin-bottom: 15px; font-weight: bold;}
-        .tag-history { background: rgba(255, 170, 0, 0.2); color: #ffaa00; border: 1px solid #ffaa00;}
-        .tag-hit { background: rgba(0, 170, 255, 0.2); color: #00aaff; border: 1px solid #00aaff;}
-        .tag-spirit { background: rgba(255, 0, 85, 0.2); color: #ff0055; border: 1px solid #ff0055;}
-        #info-panel p { font-size: 15px; line-height: 1.8; color: #b0c4de; text-align: justify;}
-        #close-btn { position: absolute; top: 15px; right: 15px; cursor: pointer; color: #ff5555; font-size: 24px; font-weight: bold; transition: 0.3s;}
-        #close-btn:hover { color: #ffaaaa; transform: scale(1.1);}
-        #controls-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); color: #6688aa; font-size: 14px; pointer-events: none; letter-spacing: 1px; background: rgba(0,0,0,0.5); padding: 8px 20px; border-radius: 20px; border: 1px solid rgba(100, 150, 200, 0.3); z-index: 10;}
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
-        ::-webkit-scrollbar-thumb { background: #0055aa; border-radius: 3px; }
-    </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>多维科技文化网络</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background-color: #02040a; font-family: 'Microsoft YaHei', sans-serif;
+}
+#canvas-container { width: 100%; height: 100%; display: block; touch-action: none; }
+#ui-title { position: absolute; top: 25px; left: 25px; color: #fff; pointer-events: none; z-index: 10; }
+#ui-title h1 { margin: 0; font-size: 24px; letter-spacing: 2px; text-shadow: 0 0 10px rgba(0,170,255,0.8); }
+#ui-title p { margin: 5px 0 0 0; font-size: 13px; color: #88aaff; opacity: 0.9; }
+#info-panel {
+  position: absolute; top: 50%; right: -460px; transform: translateY(-50%); width: 380px; max-height: 85vh;
+  background: rgba(5,15,30,0.95); border: 1px solid #00aaff; border-radius: 8px;
+  color: #e0f0ff; padding: 25px; transition: right 0.5s cubic-bezier(0.25,0.8,0.25,1);
+  box-shadow: 0 0 30px rgba(0,170,255,0.25); z-index: 20; overflow-y: auto;
+}
+#info-panel.active { right: 40px; }
+#info-panel h2 { color: #00d4ff; margin-top: 0; font-size: 20px; border-bottom: 1px solid rgba(0,170,255,0.4); padding-bottom: 12px; letter-spacing: 1px; }
+#info-panel .tag { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; font-weight: bold; }
+.tag-history { background: rgba(255,170,0,0.2); color: #ffaa00; border: 1px solid #ffaa00; }
+.tag-hit { background: rgba(0,170,255,0.2); color: #00aaff; border: 1px solid #00aaff; }
+.tag-spirit { background: rgba(255,0,85,0.2); color: #ff0055; border: 1px solid #ff0055; }
+.tag-ice { background: rgba(0,255,204,0.2); color: #00ffcc; border: 1px solid #00ffcc; }
+.tag-lab { background: rgba(170,0,255,0.2); color: #cc66ff; border: 1px solid #aa00ff; }
+#info-panel p { font-size: 14px; line-height: 1.7; color: #b0c4de; text-align: justify; margin: 0; }
+#close-btn { position: absolute; top: 15px; right: 15px; cursor: pointer; color: #ff5555; font-size: 24px; font-weight: bold; }
+#controls-hint {
+  position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%);
+  color: #88aaff; font-size: 13px; pointer-events: none;
+  background: rgba(0,0,0,0.6); padding: 8px 20px; border-radius: 20px;
+  border: 1px solid rgba(100,150,200,0.3); z-index: 10; white-space: nowrap;
+}
+.ai-section { margin-top: 20px; border-top: 1px solid rgba(0,170,255,0.3); padding-top: 15px; }
+.ai-section h3 { color: #00d4ff; font-size: 16px; margin-top: 0; margin-bottom: 10px; }
+#ai-input, #ai-question { width: 100%; padding: 8px; margin-bottom: 10px; background: rgba(0,0,0,0.5); border: 1px solid #00aaff; color: #fff; border-radius: 4px; outline: none; }
+#ai-btn { width: 100%; padding: 8px; background: #00aaff; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+#ai-btn:hover { background: #0088cc; }
+#ai-response { margin-top: 10px; font-size: 13px; color: #88ccff; line-height: 1.6; min-height: 20px; }
+#error-tip { display: none; position: absolute; inset: 0; z-index: 50; background: rgba(2,4,10,0.92); color: #ff8888; padding: 40px; font-size: 15px; line-height: 1.8; text-align: center; }
+@media (max-width: 768px) {
+  #info-panel { width: 85%; right: -95%; padding: 20px; }
+  #info-panel.active { right: 7.5%; }
+  #ui-title h1 { font-size: 18px; }
+  #ui-title p { font-size: 11px; }
+  #controls-hint { font-size: 11px; padding: 6px 12px; bottom: 15px; }
+}
+</style>
 </head>
 <body>
-    <div id="ui-title">
-        <h1>烈火驱严寒：先研院科技文化星图</h1>
-        <p>探寻共和国科技史·哈工大科技记忆·科学家精神</p>
-    </div>
-    <div id="info-panel">
-        <span id="close-btn">×</span>
-        <h2 id="panel-title">星辰名称</h2>
-        <div id="panel-tag" class="tag">分类标签</div>
-        <p id="panel-content">星辰背后的故事内容。</p>
-    </div>
-    <div id="controls-hint">
-        🖱️ 拖拽旋转星系 &nbsp; | &nbsp; 🔍 滚轮放大缩小 &nbsp; | &nbsp; ✨ 点击星辰阅读记忆
-    </div>
-    <script>
-        const galaxyData = [
-            { id: 1, name: "东方红一号", x: -150, y: 100, z: -180, type: "history", desc: "1970年，中国第一颗人造卫星发射成功。从一穷二白到仰望星空，这不仅是共和国科技史的破晓，更是老一辈科学家自力更生、艰苦奋斗精神的丰碑。哈工大在此过程中勇挑重担，开启了与中国航天事业同频共振的壮阔历程。" },
-            { id: 2, name: "神舟五号载人飞天", x: 180, y: 80, z: -120, type: "history", desc: "2003年，神舟五号将中国首位航天员送入太空。从无人到载人，中国航天迈出了历史性的一步。哈工大在航天员出舱训练设备、生命保障系统等多个关键领域提供核心技术支撑，将校训写在了浩瀚太空中。" },
-            { id: 3, name: "嫦娥探月与天问探火", x: 100, y: -160, z: -200, type: "history", desc: "从绕月、落月到火星巡视，中国深空探测不断刷新纪录。哈工大科研团队在月球车移动系统、月面采样、火星极寒环境保障等尖端领域攻坚克难，彰显了高校在国家重大战略中的硬核担当。" },
-            { id: 4, name: "高水平科技自立自强", x: -120, y: -140, z: -150, type: "history", desc: "进入新时代，面对百年未有之大变局，中国科技事业从跟跑、并跑向领跑跨越。一代代青年科技工作者接续奋斗，将个人理想融入国家发展大局，向着建设世界科技强国的宏伟目标奋勇前进。" },
-            { id: 5, name: "从零起步的“试验一号”", x: 70, y: 60, z: 30, type: "hit", desc: "2004年，“试验一号”成功发射，开创了国内高校自主研制小卫星的先河。从当年的这一颗星，到今天哈工大累计成功发射的46颗卫星，哈工大人追星的脚步从未停歇，曹喜滨院士等老一辈航天人在这里播下了火种。" },
-            { id: 6, name: "从“试验一号”到“紫丁香三号”", x: -80, y: 50, z: 70, type: "hit", desc: "从老一辈的拓荒，到新一代青年的接力。2024年发射的“紫丁香三号”新型飞碟卫星，主体厚度不超过5厘米，重量仅30kg。这支被誉为“中国最年轻航天力量”的学生团队，用极致创新诠释了青年一代的航天担当。" },
-            { id: 7, name: "从通宵飞控到“侧身晒太阳”", x: 30, y: 120, z: 50, type: "hit", desc: "2024年，“阿斯图友谊号”微卫星飞控期间突遇太阳翼卡住险情。学生团队通宵达旦守护，最终巧妙通过“侧身晒太阳”的操作化险为夷。这不仅是技术的胜利，更是哈工大青年“特别能攻关”精神的生动写照。" },
-            { id: 8, name: "问天舱小机械臂", x: 100, y: -40, z: 70, type: "hit", desc: "哈工大科研团队牵头研制，是目前我国智能程度最高、系统最复杂的空间智能制造系统。它稳稳托举航天员完成出舱活动，在星辰大海中展现了“国之重器”的哈工大力量。" },
-            { id: 9, name: "产教融合的小卫星班", x: -50, y: -70, z: 90, type: "hit", desc: "采用“产教深度融合、多方共建共享”方式，哈工大打造了航天领军人才培养的创新平台。教师出题、学生答题，在微纳卫星系统设计等前沿领域，青年学子正快速成长为航天事业的生力军。" },
-            { id: 10, name: "规格严格，功夫到家", x: 0, y: 0, z: 0, type: "spirit", desc: "这是哈工大的校训，更是无数科研工作者在极寒之地、在实验室里“烈火驱严寒”的精神底色。它要求我们做人做事都要有严谨的态度、扎实的本领和追求卓越的决心，这是哈工大最鲜明的文化符号。" },
-            { id: 11, name: "载人航天精神", x: 20, y: 20, z: -20, type: "spirit", desc: "特别能吃苦、特别能战斗、特别能攻关、特别能奉献。这种精神在哈工大参与国家航天工程的每一个日夜中，在每一次通宵达旦的飞控大厅里，得到了最深刻的诠释，也指引着青年学子的成长。" },
-            { id: 12, name: "科学家精神", x: -20, y: -20, z: 20, type: "spirit", desc: "胸怀祖国、服务人民的爱国精神；勇攀高峰、敢为人先的创新精神；追求真理、严谨治学的求实精神。从“东方红一号”到“紫丁香三号”，变的是技术，不变的是将科技报国作为最高追求的精神内核。" },
-            { id: 13, name: "烈火驱严寒的科研文化", x: 10, y: -10, z: -10, type: "spirit", desc: "地处祖国北疆，哈工大人面对的是极寒的自然环境，锻造出的是火热的科研报国之心。这种“烈火驱严寒”的文化，不仅是对地域发展的贡献，更是对社会进步和民族复兴最坚实的精神支撑。" }
-        ];
-const connections = [
-    { from: 1, to: 2, color: 0xffaa00 },
-    { from: 2, to: 3, color: 0xffaa00 },
-    { from: 3, to: 4, color: 0xffaa00 },
-    { from: 5, to: 6, color: 0x00aaff },
-    { from: 6, to: 7, color: 0x00aaff },
-    { from: 7, to: 8, color: 0x00aaff },
-    { from: 8, to: 9, color: 0x00aaff },
-    { from: 10, to: 11, color: 0xff0055 },
-    { from: 11, to: 12, color: 0xff0055 },
-    { from: 12, to: 13, color: 0xff0055 },
-    { from: 10, to: 5, color: 0x6688aa },
-    { from: 11, to: 1, color: 0x6688aa }
+<div id="canvas-container"></div>
+<div id="ui-title">
+  <h1>多维科技文化网络</h1>
+  <p>共和国科技史 / 哈工大科研 / 先研院 / 冰雪文化 / 冰雪产业 / 冰雪文旅 / 精神内核</p>
+</div>
+<div id="info-panel">
+  <span id="close-btn">×</span>
+  <h2 id="panel-title">节点名称</h2>
+  <div id="panel-tag" class="tag">分类标签</div>
+  <p id="panel-content">节点内容描述。</p>
+  <div class="ai-section">
+    <h3>DeepSeek 联动解读</h3>
+    <input type="password" id="ai-input" placeholder="输入 API Key (仅本次会话有效)">
+    <input type="text" id="ai-question" placeholder="输入问题，如：这与冰雪文化有何关系？">
+    <button id="ai-btn" style="margin-top: 8px;">发送请求</button>
+    <p id="ai-response"></p>
+  </div>
+</div>
+<div id="controls-hint">拖拽旋转 | 滚轮缩放 | 点击节点阅读</div>
+<div id="error-tip"></div>
+<script>
+const nodesData = [
+  { id: 1, name: "东方红一号", x: -50, y: 30, z: -40, type: "history", desc: "1970年，中国第一颗人造卫星发射成功。" },
+  { id: 2, name: "神舟五号", x: 60, y: 35, z: -20, type: "history", desc: "2003年，中国首次载人航天飞行。" },
+  { id: 3, name: "嫦娥探月", x: 40, y: -30, z: -50, type: "history", desc: "中国探月工程，实现绕落回。" },
+  { id: 4, name: "天问探火", x: -40, y: -45, z: -30, type: "history", desc: "中国首次火星探测任务。" },
+  { id: 5, name: "两弹一星", x: -70, y: 10, z: -10, type: "history", desc: "新中国科技史上的重要里程碑。" },
+  { id: 6, name: "试验一号", x: 30, y: 20, z: 30, type: "hit", desc: "2004年，哈工大自主研发的第一颗卫星。" },
+  { id: 7, name: "紫丁香三号", x: -25, y: 15, z: 35, type: "hit", desc: "2024年发射，极薄的飞碟式卫星。" },
+  { id: 8, name: "阿斯图友谊号", x: 20, y: 40, z: 25, type: "hit", desc: "哈工大学生团队参与研制的微卫星。" },
+  { id: 9, name: "问天舱机械臂", x: 45, y: -10, z: 20, type: "hit", desc: "支持航天员出舱活动的关键装备。" },
+  { id: 10, name: "星箭一体化", x: -30, y: -20, z: 45, type: "hit", desc: "哈工大在运载火箭技术上的创新。" },
+  { id: 11, name: "星地激光通信", x: 10, y: -35, z: 50, type: "hit", desc: "高速空间数据传输技术。" },
+  { id: 12, name: "小卫星班", x: -45, y: 25, z: 15, type: "hit", desc: "产教融合的航天领军人才培养平台。" },
+  { id: 13, name: "先研院寒地测试", x: -35, y: 45, z: -15, type: "lab", desc: "聚焦极寒环境下的装备测试验证。" },
+  { id: 14, name: "霍尔电推进", x: 25, y: -25, z: 50, type: "lab", desc: "打破国际垄断的尖端空间推进技术。" },
+  { id: 15, name: "智能冰雕机器人", x: 55, y: -40, z: -10, type: "lab", desc: "自动化技术赋能冰雪建造产业。" },
+  { id: 16, name: "全固态滑雪镜", x: -20, y: -55, z: 20, type: "lab", desc: "电致变色技术解决雪盲痛点。" },
+  { id: 17, name: "极寒电池技术", x: 15, y: -50, z: 30, type: "lab", desc: "解决极低温环境下的能源供应问题。" },
+  { id: 18, name: "冰雪大世界", x: -45, y: -15, z: 15, type: "ice", desc: "世界级冰雪艺术殿堂。" },
+  { id: 19, name: "亚冬会", x: 35, y: -15, z: -35, type: "ice", desc: "哈尔滨承办的国际冰雪体育盛会。" },
+  { id: 20, name: "极寒精神", x: -20, y: -45, z: -15, type: "ice", desc: "在严寒中锻造的火热建设热情。" },
+  { id: 21, name: "冰壶机器人", x: 50, y: -20, z: 40, type: "ice", desc: "人工智能与冰雪运动的结合。" },
+  { id: 22, name: "数字冰雪文旅", x: 25, y: -60, z: -25, type: "ice", desc: "AR/VR技术让冰雪文化四季常青。" },
+  { id: 23, name: "冰雪装备制造", x: -55, y: -35, z: 35, type: "ice", desc: "哈尔滨传统优势产业升级。" },
+  { id: 24, name: "规格严格，功夫到家", x: 0, y: 0, z: 0, type: "spirit", desc: "哈工大校训，贯穿所有科研与产业。" },
+  { id: 25, name: "科学家精神", x: 8, y: 8, z: -8, type: "spirit", desc: "胸怀祖国、勇攀高峰、追求真理。" },
+  { id: 26, name: "载人航天精神", x: -8, y: -8, z: 8, type: "spirit", desc: "特别能吃苦、特别能战斗、特别能攻关。" },
+  { id: 27, name: "北京冬奥精神", x: 12, y: -12, z: 12, type: "spirit", desc: "胸怀大局、自信开放、迎难而上。" },
+  { id: 28, name: "工匠精神", x: -12, y: 12, z: -12, type: "spirit", desc: "精益求精，追求卓越。" },
+  { id: 29, name: "哈工大中心", x: -70, y: 50, z: 20, type: "hit", desc: "展示哈工大科研成果的窗口。" },
+  { id: 30, name: "空间环境模拟", x: 70, y: 10, z: 10, type: "lab", desc: "模拟太空极端环境的测试装置。" },
+  { id: 31, name: "月面采样", x: 15, y: 55, z: -25, type: "hit", desc: "嫦娥五号月壤采集关键技术。" },
+  { id: 32, name: "火星车移动", x: -60, y: -10, z: -40, type: "hit", desc: "祝融号火星车的底盘技术。" },
+  { id: 33, name: "冰雪嘉年华", x: 60, y: -50, z: 20, type: "ice", desc: "群众性冰雪娱乐活动。" },
+  { id: 34, name: "寒地建筑", x: -40, y: 60, z: 40, type: "lab", desc: "极寒气候下的建筑保温与结构设计。" },
+  { id: 35, name: "航天馆", x: 40, y: 60, z: 10, type: "hit", desc: "哈工大航天馆，科普教育基地。" },
+  { id: 36, name: "科技自立自强", x: 0, y: 70, z: -10, type: "spirit", desc: "国家发展的战略支撑。" },
+  { id: 37, name: "冰雪丝路", x: -70, y: -30, z: -20, type: "ice", desc: "冰雪文化的国际交流与合作。" },
+  { id: 38, name: "智能温控羽绒服", x: 70, y: -30, z: -30, type: "lab", desc: "科技赋能冬季日常穿着。" },
+  { id: 39, name: "极地考察装备", x: -20, y: 80, z: -40, type: "lab", desc: "支持南极科考的国产装备。" },
+  { id: 40, name: "青年担当", x: 20, y: -70, z: -10, type: "spirit", desc: "将个人理想融入国家发展大局。" }
 ];
-const colorMap = { history: 0xffaa00, hit: 0x00aaff, spirit: 0xff0055 };
-const tagMap = { history: "共和国科技史", hit: "哈工大科技记忆", spirit: "科学家精神" };
-const tagClassMap = { history: "tag-history", hit: "tag-hit", spirit: "tag-spirit" };
-let scene, camera, renderer, controls, raycaster, mouse;
+const connections = [
+  [1,2],[2,3],[3,4],[4,5],[5,1],
+  [6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,6],
+  [13,14],[14,15],[15,16],[16,17],[17,13],
+  [18,19],[19,20],[20,21],[21,22],[22,23],[23,18],
+  [24,25],[25,26],[26,27],[27,28],[28,24],
+  [1,6],[2,9],[3,31],[4,32],[5,13],
+  [6,15],[7,16],[8,17],[9,30],[10,14],
+  [13,18],[14,21],[15,22],[16,23],[17,33],
+  [18,24],[19,25],[20,26],[21,27],[22,28],
+  [24,1],[24,6],[24,13],[24,18],
+  [25,2],[25,7],[25,14],[25,19],
+  [26,3],[26,8],[26,15],[26,20],
+  [29,6],[29,24],[29,18],[30,13],[30,15],
+  [31,3],[32,4],[33,18],[34,13],[34,23],
+  [35,1],[35,6],[36,24],[36,29],[37,18],
+  [37,20],[38,16],[38,23],[39,34],[40,24],[40,36]
+];
+const colorMap = { history: 0xffaa00, hit: 0x00aaff, lab: 0xaa00ff, ice: 0x00ffcc, spirit: 0xff0055 };
+const tagMap = { history: "共和国科技史", hit: "哈工大科研", lab: "先研院", ice: "冰雪文化/产业/文旅", spirit: "精神内核" };
+const tagClassMap = { history: "tag-history", hit: "tag-hit", lab: "tag-lab", ice: "tag-ice", spirit: "tag-spirit" };
+let scene, camera, renderer, controls, raycaster;
+let pointer = null;
 let nodeMeshes = [];
-let starGroup = new THREE.Group();
+let galaxyGroup = null;
 let isInteracting = false;
-
-function init() {
-    scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x02040a, 0.0015);
-    camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 2000);
-    camera.position.set(0, 50, 350);
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
-    document.body.appendChild(renderer.domElement);
-    controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.8;
-    controls.minDistance = 50;
-    controls.maxDistance = 800;
-    controls.addEventListener('start', () => { isInteracting = true; controls.autoRotate = false; });
-    controls.addEventListener('end', () => { setTimeout(() => { isInteracting = false; controls.autoRotate = true; }, 3000); });
-    raycaster = new THREE.Raycaster();
-    mouse = new THREE.Vector2();
-    createBackgroundStars();
-    createGalaxyNodes();
-    createConnections();
-    window.addEventListener('resize', onWindowResize, false);
-    window.addEventListener('click', onClick, false);
-    document.getElementById('close-btn').addEventListener('click', () => {
-        document.getElementById('info-panel').classList.remove('active');
-    });
-    animate();
+let pointerDownPos = { x: 0, y: 0 };
+let cameraTargetPos = null;
+let cameraTargetLook = null;
+function showError(msg) {
+  const el = document.getElementById('error-tip');
+  el.style.display = 'block';
+  el.innerHTML = msg;
 }
-
-function createBackgroundStars() {
-    const geometry = new THREE.BufferGeometry();
-    const count = 5000;
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    for (let i = 0; i < count * 3; i += 3) {
-        const r = 500 + Math.random() * 500;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos((Math.random() * 2) - 1);
-        positions[i] = r * Math.sin(phi) * Math.cos(theta);
-        positions[i+1] = r * Math.sin(phi) * Math.sin(theta);
-        positions[i+2] = r * Math.cos(phi);
-        const color = new THREE.Color().setHSL(Math.random() * 0.2 + 0.5, 0.8, Math.random() * 0.5 + 0.5);
-        colors[i] = color.r;
-        colors[i+1] = color.g;
-        colors[i+2] = color.b;
+function loadScriptFallback(urls, checkFn) {
+  return new Promise((resolve, reject) => {
+    let idx = 0;
+    function next() {
+      if (checkFn && checkFn()) return resolve();
+      if (idx >= urls.length) return reject(new Error('All CDN failed'));
+      const script = document.createElement('script');
+      script.src = urls[idx++];
+      script.onload = () => {
+        if (!checkFn || checkFn()) resolve();
+        else next();
+      };
+      script.onerror = () => { script.remove(); next(); };
+      document.head.appendChild(script);
     }
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const material = new THREE.PointsMaterial({ size: 1.5, vertexColors: true, transparent: true, opacity: 0.8, sizeAttenuation: true });
-    const stars = new THREE.Points(geometry, material);
-    scene.add(stars);
+    next();
+  });
 }
-        function createGalaxyNodes() {
-            const sphereGeo = new THREE.SphereGeometry(2.5, 32, 32);
-            const glowGeo = new THREE.SphereGeometry(5, 32, 32);
-            galaxyData.forEach(data => {
-                const color = colorMap[data.type];
-                const material = new THREE.MeshBasicMaterial({ color: color });
-                const mesh = new THREE.Mesh(sphereGeo, material);
-                mesh.position.set(data.x, data.y, data.z);
-                mesh.userData = data;
-                const glowMaterial = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending, side: THREE.BackSide });
-                const glowMesh = new THREE.Mesh(glowGeo, glowMaterial);
-                mesh.add(glowMesh);
-                starGroup.add(mesh);
-                nodeMeshes.push(mesh);
-            });
-            scene.add(starGroup);
-        }
-
-        function createConnections() {
-            connections.forEach(conn => {
-                const startNode = galaxyData.find(d => d.id === conn.from);
-                const endNode = galaxyData.find(d => d.id === conn.to);
-                if (startNode && endNode) {
-                    const points = [ new THREE.Vector3(startNode.x, startNode.y, startNode.z), new THREE.Vector3(endNode.x, endNode.y, endNode.z) ];
-                    const geometry = new THREE.BufferGeometry().setFromPoints(points);
-                    const material = new THREE.LineBasicMaterial({ color: conn.color, transparent: true, opacity: 0.3, linewidth: 1 });
-                    const line = new THREE.Line(geometry, material);
-                    starGroup.add(line);
-                }
-            });
-        }
-
-        function onClick(event) {
-            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-            raycaster.setFromCamera(mouse, camera);
-            const intersects = raycaster.intersectObjects(nodeMeshes);
-            if (intersects.length > 0) {
-                const clickedMesh = intersects[0].object;
-                const data = clickedMesh.userData;
-                const panel = document.getElementById('info-panel');
-                document.getElementById('panel-title').innerText = data.name;
-                document.getElementById('panel-content').innerText = data.desc;
-                const tagElement = document.getElementById('panel-tag');
-                tagElement.innerText = tagMap[data.type];
-                tagElement.className = 'tag ' + tagClassMap[data.type];
-                panel.classList.add('active');
-                controls.target.copy(clickedMesh.position);
-                const targetPosition = clickedMesh.position.clone().add(new THREE.Vector3(30, 30, 30));
-                animateCamera(targetPosition, clickedMesh.position);
-            }
-        }
-
-        let cameraTargetPosition = null;
-        let cameraLookAtTarget = null;
-
-        function animateCamera(targetPos, lookAtPos) {
-            cameraTargetPosition = targetPos;
-            cameraLookAtTarget = lookAtPos;
-        }
-
-        function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            if (cameraTargetPosition) {
-                camera.position.lerp(cameraTargetPosition, 0.05);
-                controls.target.lerp(cameraLookAtTarget, 0.05);
-                if (camera.position.distanceTo(cameraTargetPosition) < 1) {
-                    cameraTargetPosition = null;
-                    cameraLookAtTarget = null;
-                }
-            }
-            if (!isInteracting && !cameraTargetPosition) {
-                starGroup.rotation.y += 0.001;
-                starGroup.rotation.x += 0.0005;
-            }
-            const time = Date.now() * 0.001;
-            nodeMeshes.forEach((mesh, index) => {
-                const scale = 1 + Math.sin(time * 2 + index) * 0.1;
-                mesh.scale.set(scale, scale, scale);
-            });
-            controls.update();
-            renderer.render(scene, camera);
-        }
-        init();
-    </script>
+function makeLabelSprite(text, colorHex) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 256;
+  canvas.height = 64;
+  ctx.font = 'bold 26px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = '#' + colorHex.toString(16).padStart(6, '0');
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = '#e8f4ff';
+  ctx.fillText(text, 128, 32);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(14, 3.5, 1);
+  return sprite;
+}
+function createStarfield() {
+  const count = 900;
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const r = 250 + Math.random() * 500;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = r * Math.cos(phi);
+    positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({ color: 0x66aaff, size: 2.2, transparent: true, opacity: 0.65 });
+  scene.add(new THREE.Points(geo, mat));
+}
+function createNodes() {
+  const sphereGeo = new THREE.SphereGeometry(2.2, 24, 24);
+  const glowGeo = new THREE.SphereGeometry(5.5, 16, 16);
+  nodesData.forEach(data => {
+    const color = colorMap[data.type];
+    const material = new THREE.MeshBasicMaterial({ color: color });
+    const mesh = new THREE.Mesh(sphereGeo, material);
+    mesh.position.set(data.x, data.y, data.z);
+    mesh.userData = data;
+    const glowMat = new THREE.MeshBasicMaterial({
+      color: color, transparent: true, opacity: 0.35,
+      blending: THREE.AdditiveBlending, side: THREE.BackSide
+    });
+    const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+    mesh.add(glowMesh);
+    galaxyGroup.add(mesh);
+    nodeMeshes.push(mesh);
+    const label = makeLabelSprite(data.name, color);
+    label.position.set(data.x, data.y + 7.5, data.z);
+    galaxyGroup.add(label);
+  });
+  scene.add(galaxyGroup);
+}
+function createConnections() {
+  connections.forEach(pair => {
+    const fromId = Array.isArray(pair) ? pair[0] : pair.from;
+    const toId = Array.isArray(pair) ? pair[1] : pair.to;
+    const startNode = nodesData.find(d => d.id === fromId);
+    const endNode = nodesData.find(d => d.id === toId);
+    if (startNode && endNode) {
+      const points = [
+        new THREE.Vector3(startNode.x, startNode.y, startNode.z),
+        new THREE.Vector3(endNode.x, endNode.y, endNode.z)
+      ];
+      const geometry = new THREE.BufferGeometry().setFromPoints(points);
+      const material = new THREE.LineBasicMaterial({ color: 0x5599dd, transparent: true, opacity: 0.32 });
+      galaxyGroup.add(new THREE.Line(geometry, material));
+    }
+  });
+}
+function createFallbackControls(cam, dom) {
+  const target = new THREE.Vector3(0, 0, 0);
+  const spherical = new THREE.Spherical();
+  const sphericalDelta = new THREE.Spherical(0, 0, 0);
+  const listeners = { start: [], end: [] };
+  let dragging = false, startX = 0, startY = 0;
+  let lastPos = new THREE.Vector3();
+  const api = {
+    target, enableDamping: true, dampingFactor: 0.08,
+    autoRotate: false, autoRotateSpeed: 0.8, minDistance: 20, maxDistance: 400,
+    addEventListener(type, fn) { if (listeners[type]) listeners[type].push(fn); },
+    dispatch(type) { (listeners[type] || []).forEach(fn => fn()); },
+    update() {
+      const offset = new THREE.Vector3().copy(cam.position).sub(target);
+      if (cam.position.distanceTo(lastPos) > 0.001) spherical.setFromVector3(offset);
+      if (api.autoRotate && !dragging) spherical.theta -= 0.002 * api.autoRotateSpeed;
+      if (api.enableDamping) {
+        spherical.theta += sphericalDelta.theta * api.dampingFactor;
+        spherical.phi += sphericalDelta.phi * api.dampingFactor;
+        sphericalDelta.theta *= (1 - api.dampingFactor);
+        sphericalDelta.phi *= (1 - api.dampingFactor);
+      } else {
+        spherical.theta += sphericalDelta.theta;
+        spherical.phi += sphericalDelta.phi;
+        sphericalDelta.theta = 0; sphericalDelta.phi = 0;
+      }
+      spherical.phi = Math.max(0.05, Math.min(Math.PI - 0.05, spherical.phi));
+      spherical.radius = Math.max(api.minDistance, Math.min(api.maxDistance, offset.length() || 120));
+      offset.setFromSpherical(spherical);
+      cam.position.copy(target).add(offset);
+      cam.lookAt(target);
+      lastPos.copy(cam.position);
+    }
+  };
+  dom.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX; startY = e.clientY; api.dispatch('start'); });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    startX = e.clientX; startY = e.clientY;
+    sphericalDelta.theta -= dx * 0.005;
+    sphericalDelta.phi -= dy * 0.005;
+  });
+  window.addEventListener('pointerup', () => { if (!dragging) return; dragging = false; api.dispatch('end'); });
+  dom.addEventListener('wheel', e => {
+    e.preventDefault();
+    const offset = new THREE.Vector3().copy(cam.position).sub(target);
+    offset.multiplyScalar(e.deltaY > 0 ? 1.1 : 0.9);
+    offset.setLength(Math.max(api.minDistance, Math.min(api.maxDistance, offset.length())));
+    cam.position.copy(target).add(offset);
+    lastPos.copy(cam.position);
+  }, { passive: false });
+  lastPos.copy(cam.position);
+  return api;
+}
+function setupControls() {
+  if (THREE.OrbitControls) {
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.05;
+    controls.autoRotate = true; controls.autoRotateSpeed = 0.8;
+    controls.minDistance = 20; controls.maxDistance = 400;
+    controls.target.set(0, 0, 0);
+    controls.addEventListener('start', () => { isInteracting = true; controls.autoRotate = false; });
+    controls.addEventListener('end', () => { setTimeout(() => { isInteracting = false; if (controls) controls.autoRotate = true; }, 4000); });
+  } else {
+    controls = createFallbackControls(camera, renderer.domElement);
+    controls.autoRotate = true;
+    controls.addEventListener('start', () => { isInteracting = true; controls.autoRotate = false; });
+    controls.addEventListener('end', () => { setTimeout(() => { isInteracting = false; controls.autoRotate = true; }, 4000); });
+  }
+}
+function initScene() {
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x02040a, 0.0012);
+  camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 2000);
+  camera.position.set(0, 45, 160);
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (err) {
+    showError('WebGL 初始化失败：请确认浏览器已开启硬件加速或更换 Chrome/Edge 浏览器。<br>' + err.message);
+    return;
+  }
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  document.getElementById('canvas-container').appendChild(renderer.domElement);
+  setupControls();
+  pointer = new THREE.Vector2();
+  raycaster = new THREE.Raycaster();
+  galaxyGroup = new THREE.Group();
+  createStarfield();
+  createNodes();
+  createConnections();
+  window.addEventListener('resize', onWindowResize);
+  renderer.domElement.addEventListener('pointerdown', onPointerDown, { passive: false });
+  renderer.domElement.addEventListener('pointerup', onPointerUp, { passive: false });
+  document.getElementById('close-btn').addEventListener('click', () => {
+    document.getElementById('info-panel').classList.remove('active');
+  });
+  document.getElementById('ai-btn').addEventListener('click', handleAIChat);
+  animate();
+}
+function onPointerDown(event) {
+  pointerDownPos.x = event.clientX;
+  pointerDownPos.y = event.clientY;
+}
+function onPointerUp(event) {
+  const moveDist = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
+  if (moveDist > 8) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const intersects = raycaster.intersectObjects(nodeMeshes);
+  if (intersects.length > 0) {
+    const data = intersects[0].object.userData;
+    const panel = document.getElementById('info-panel');
+    document.getElementById('panel-title').innerText = data.name;
+    document.getElementById('panel-content').innerText = data.desc;
+    const tagElement = document.getElementById('panel-tag');
+    tagElement.innerText = tagMap[data.type];
+    tagElement.className = 'tag ' + tagClassMap[data.type];
+    panel.classList.add('active');
+    document.getElementById('ai-response').innerText = '';
+    const worldPos = intersects[0].object.getWorldPosition(new THREE.Vector3());
+    const offsetDist = window.innerWidth < 768 ? 32 : 26;
+    cameraTargetPos = worldPos.clone().add(new THREE.Vector3(offsetDist, offsetDist, offsetDist));
+    cameraTargetLook = worldPos.clone();
+  }
+}
+async function handleAIChat() {
+  const apiKey = document.getElementById('ai-input').value.trim();
+  const question = document.getElementById('ai-question').value.trim();
+  const responseDiv = document.getElementById('ai-response');
+  const currentTitle = document.getElementById('panel-title').innerText;
+  if (!apiKey) { responseDiv.innerText = "请先输入 DeepSeek API Key"; return; }
+  if (!question) { responseDiv.innerText = "请输入问题"; return; }
+  responseDiv.innerText = "请求中...";
+  try {
+    const response = await fetch("https://api.deepseek.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: "deepseek-chat",
+        messages: [
+          { role: "system", content: "你是一个专业的科技与文化领域专家，回答需简洁、严谨。" },
+          { role: "user", content: `当前探讨节点：${currentTitle}。问题：${question}` }
+        ]
+      })
+    });
+    const data = await response.json();
+    if (data.error) responseDiv.innerText = "错误：" + data.error.message;
+    else responseDiv.innerText = data.choices[0].message.content;
+  } catch (error) {
+    responseDiv.innerText = "网络请求失败，请检查网络或 API Key。";
+  }
+}
+function onWindowResize() {
+  if (!camera || !renderer) return;
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+function animate() {
+  requestAnimationFrame(animate);
+  if (cameraTargetPos && cameraTargetLook) {
+    camera.position.lerp(cameraTargetPos, 0.06);
+    controls.target.lerp(cameraTargetLook, 0.06);
+    if (camera.position.distanceTo(cameraTargetPos) < 0.25) {
+      cameraTargetPos = null;
+      cameraTargetLook = null;
+    }
+  }
+  if (!isInteracting && !cameraTargetPos && galaxyGroup) {
+    galaxyGroup.rotation.y += 0.0012;
+    galaxyGroup.rotation.x += 0.0004;
+  }
+  const time = Date.now() * 0.001;
+  nodeMeshes.forEach((mesh, index) => {
+    const pulse = 1 + Math.sin(time * 2.5 + index) * 0.15;
+    mesh.scale.set(pulse, pulse, pulse);
+  });
+  controls.update();
+  renderer.render(scene, camera);
+}
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    await loadScriptFallback([
+      'https://cdn.staticfile.net/three.js/r128/three.min.js',
+      'https://cdn.staticfile.org/three.js/r128/three.min.js',
+      'https://lib.baomitu.com/three.js/r128/three.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+      'https://unpkg.com/three@0.128.0/build/three.min.js'
+    ], () => typeof window.THREE !== 'undefined');
+    await loadScriptFallback([
+      'https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js',
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/controls/OrbitControls.js'
+    ], () => typeof window.THREE !== 'undefined' && typeof window.THREE.OrbitControls !== 'undefined').catch(() => {});
+    initScene();
+  } catch (e) {
+    showError('Three.js 资源加载失败，请检查网络连接后刷新页面。<br>' + e.message);
+  }
+});
+</script>
 </body>
 </html>
